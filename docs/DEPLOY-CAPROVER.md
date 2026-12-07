@@ -1,10 +1,38 @@
-# CapRover deployment (GitHub Actions)
+# CapRover deployment
 
-Pushes to `main` upload the source as a tarball to CapRover, which builds the Docker image (from `captain-definition` + `Dockerfile`) and deploys it. No container registry is involved.
+**Live:** https://strongtowns-nf-radar-tracker.behind7proxies.com (CapRover machine `captain-01`, app `strongtowns-nf-radar-tracker`). The site is public and the password gate is off.
 
-This static site uses **nginx** to serve HTML, CSS, JS, and the `data/` folder for published results — no build step on the server.
+CapRover builds the Docker image (from `captain-definition` + `Dockerfile`) on the server from a tarball of the repo. No container registry is involved.
 
-## One-time setup (recommended: password auto-create)
+This static site uses **nginx** to serve HTML, CSS, JS, and the `data/` folder for published results. There is no build step.
+
+## Deploy now (CLI, the path used today)
+
+From a machine where the CapRover CLI is logged in as `captain-01`, on an up-to-date `main`:
+
+```bash
+git switch main && git pull
+git archive --format=tar -o deploy.tar HEAD
+caprover deploy -n captain-01 -a strongtowns-nf-radar-tracker -t deploy.tar
+rm deploy.tar
+```
+
+`git archive` sends only committed files, so stray local files (logs, drafts) never reach the server.
+
+Check it: open the live URL and `/results.html`. Both should load with the logo.
+
+### App settings that must stay this way
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| Container HTTP port | `80` | nginx listens on 80. Any other port gives a 502. |
+| HTTPS | on, force HTTPS | Let's Encrypt on the default subdomain. |
+
+## Deploy on every push (GitHub Actions, manual-only for now)
+
+`.github/workflows/deploy.yml` runs only from **Actions → Build and Deploy to CapRover → Run workflow**, because the repo has no `CAPROVER_*` secrets yet (every push in July 2026 failed on that). To turn push deploys back on, the owner adds the secrets below, then restores the `push: branches: [main]` trigger shown in the comment at the top of the workflow.
+
+### Secrets (recommended: password auto-create)
 
 You do **not** need to create the CapRover app manually. Set these three GitHub secrets and push to `main` — CI logs in with your captain password, **creates the app** if it does not exist, then deploys:
 
@@ -23,7 +51,7 @@ After the first successful deploy:
 
 No CapRover environment variables are required — configure `SCRIPT_URL` and `SECRET` in [`app.js`](../app.js) before pushing.
 
-## Alternative: app token only
+### Alternative: app token only
 
 If the app already exists in CapRover:
 
@@ -33,7 +61,7 @@ If the app already exists in CapRover:
 | `CAPROVER_APP_NAME` | Yes | Must match existing app name exactly |
 | `CAPROVER_APP_TOKEN` | Yes | App → Deployment → Enable App Token |
 
-## Optional secrets
+### Optional secrets
 
 | Secret | When needed |
 |--------|-------------|
@@ -48,13 +76,20 @@ Because this is a static site, the Docker build is fast and needs very little RA
 ## Deploy checklist
 
 1. Set `CONFIG.SCRIPT_URL` and `CONFIG.SECRET` in [`app.js`](../app.js)
-2. Add GitHub secrets: `CAPROVER_SERVER`, `CAPROVER_APP_NAME`, `CAPROVER_PASSWORD` (auto-creates app on first deploy)
-3. Push to `main` — watch **Actions** → **Build and Deploy to CapRover**
-4. Open your app URL (e.g. `https://stnf-radar.apps.example.com`) and test with password `Eddie`
+2. Merge to `main`, then run the CLI deploy in [Deploy now](#deploy-now-cli-the-path-used-today) (or, once the secrets exist, run the workflow from **Actions**)
+3. Open the app URL and submit a test reading (the gate is off; if `PASSWORD_REQUIRED` is turned on, the password is `Eddie`)
 
-After each event, commit new CSV + manifest updates and push — CI redeploys automatically.
+After each event, commit the new CSV + manifest updates to `main` and deploy again. Until push deploys are back on, a push alone does not update the live site.
 
 ## Troubleshooting
+
+### 502 Bad Gateway on the app URL
+
+The app has no deployed image yet, or its **Container HTTP port** is not `80`. Deploy with the CLI above, then check the port under App → HTTP Settings.
+
+### Default "Welcome to nginx!" page
+
+The image was built from a Dockerfile that copies the site somewhere other than `/usr/share/nginx/html`. The current `Dockerfile` sets `WORKDIR /usr/share/nginx/html` before copying; keep it.
 
 ### 404 "Nothing here yet" on deploy
 

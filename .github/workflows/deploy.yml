@@ -1,8 +1,11 @@
 name: Build and Deploy to CapRover
 
+# Manual-only until CAPROVER_* secrets are added in GitHub (see docs/DEPLOY-CAPROVER.md).
+# To deploy on every push again, add the secrets and restore:
+#   push:
+#     branches: [ "main" ]
 on:
-  push:
-    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -14,7 +17,7 @@ jobs:
 
       - name: Validate static site files
         run: |
-          for f in index.html app.js styles.css captain-definition Dockerfile nginx.conf; do
+          for f in index.html results.html guide.html accessibility.html app.js results.js styles.css logo.png favicon.ico captain-definition Dockerfile nginx.conf; do
             test -f "$f" || { echo "::error::Missing required file: $f"; exit 1; }
           done
           echo "Static site files OK."
