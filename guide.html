@@ -87,7 +87,7 @@
       <ol>
         <li><strong>Google Sheet + Apps Script</strong> — create a sheet, paste <code>google-apps-script/Code.gs</code>, deploy as a web app (Execute as <em>Me</em>, access <em>Anyone</em>), and copy the deployment URL.</li>
         <li><strong>Configure the tracker</strong> — in <code>app.js</code>, set <code>SCRIPT_URL</code> and <code>SECRET</code> to match your Apps Script deployment.</li>
-        <li><strong>GitHub Pages</strong> — push the repo and enable Pages on the <code>main</code> branch (root folder).</li>
+        <li><strong>Hosting</strong> — either push the repo and enable GitHub Pages on the <code>main</code> branch (root folder), or deploy to CapRover as the Niagara Falls site does (see <code>docs/DEPLOY-CAPROVER.md</code>).</li>
         <li><strong>Optional branding</strong> — add <code>logo.png</code> and set your chapter name in <code>data/manifest.json</code>.</li>
       </ol>
       <div class="guide-callout guide-callout--note">
@@ -213,7 +213,8 @@
       <pre class="guide-code"><code>git add data/
 git commit -m "Publish June 2026 speed radar results"
 git push</code></pre>
-      <p>Results go live at <code>https://&lt;username&gt;.github.io/&lt;repo&gt;/results.html</code> after GitHub Pages deploys (usually within a minute or two).</p>
+      <p>On GitHub Pages, results go live at <code>https://&lt;username&gt;.github.io/&lt;repo&gt;/results.html</code> after Pages deploys (usually within a minute or two).</p>
+      <p>On CapRover, a push does not update the site by itself. Run the deploy in <code>docs/DEPLOY-CAPROVER.md</code>, then open the results page to check it.</p>
 
       <h3>4. Share</h3>
       <ul>
