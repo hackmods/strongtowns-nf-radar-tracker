@@ -20,7 +20,7 @@ Follow [README.md](README.md) to configure:
 
 - Google Sheet + Apps Script
 - [`app.js`](app.js) with your `SCRIPT_URL` and `SECRET`
-- GitHub Pages hosting
+- Hosting: GitHub Pages, or CapRover as the Niagara Falls site uses ([docs/DEPLOY-CAPROVER.md](docs/DEPLOY-CAPROVER.md))
 - [`logo.png`](logo.png) for your chapter (optional)
 
 ### Plan the session
@@ -92,7 +92,9 @@ git commit -m "Publish June 2026 speed radar results"
 git push
 ```
 
-Results go live at `https://<username>.github.io/<repo>/results.html` after GitHub Pages deploys.
+On GitHub Pages, results go live at `https://<username>.github.io/<repo>/results.html` after Pages deploys.
+
+On CapRover (the Niagara Falls site), a push does not update the site by itself: run the deploy in [docs/DEPLOY-CAPROVER.md](docs/DEPLOY-CAPROVER.md#deploy-now-cli-the-path-used-today), then check `/results.html`.
 
 ### 4. Share
 
@@ -131,7 +133,7 @@ When presenting to council, lead with:
 4. Customize header text in [`index.html`](index.html) if desired
 5. Run monthly — export CSV and add a new manifest entry each time
 
-No build tools or server required. Everything runs on GitHub Pages.
+No build tools required. The site is plain static files, served by GitHub Pages or by nginx on CapRover.
 
 ---
 

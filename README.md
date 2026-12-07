@@ -59,10 +59,12 @@ const CONFIG = {
 3. Source: **Deploy from branch** → `main` → `/ (root)`.
 4. Your site will be at `https://<username>.github.io/strongtowns-nf-radar-tracker/`.
 
-**Option B — CapRover (custom domain, auto-deploy on push)**
+**Option B — CapRover (what the live site uses)**
 
-1. Add GitHub secrets: `CAPROVER_SERVER`, `CAPROVER_APP_NAME`, `CAPROVER_PASSWORD` — CI auto-creates the app on first deploy.
-2. Push to `main` — the workflow builds an nginx container and deploys it.
+The live site is https://strongtowns-nf-radar-tracker.behind7proxies.com, on CapRover machine `captain-01`.
+
+1. Deploy from `main` with the CapRover CLI: `git archive --format=tar -o deploy.tar HEAD && caprover deploy -n captain-01 -a strongtowns-nf-radar-tracker -t deploy.tar`
+2. The GitHub Actions deploy is manual-only until `CAPROVER_*` secrets are added.
 3. Full setup: **[docs/DEPLOY-CAPROVER.md](docs/DEPLOY-CAPROVER.md)**
 
 Share the URL with volunteers. If `PASSWORD_REQUIRED` is `true`, also share the password (`Eddie`).
